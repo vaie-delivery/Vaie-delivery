@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vaie Delivery</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#fff8e1;padding:20px}
+.caixa{background:#fff;border-radius:16px;padding:25px;max-width:420px;margin:0 auto;box-shadow:0 4px 12px rgba(0,0,0,.08)}
+h1{color:#ff9800;text-align:center;margin-bottom:25px;font-size:24px}
+.abas{display:flex;margin-bottom:20px}
+.aba{flex:1;padding:12px;border:none;font-size:16px;font-weight:bold;cursor:pointer;border-radius:8px 8px 0 0}
+.aba.ativa{background:#d32f2f;color:#fff}
+.aba.inativa{background:#e0e0e0;color:#666}
+.escondido{display:none !important}
+input{width:100%;padding:14px;margin:8px 0;border:1px solid #ddd;border-radius:8px;font-size:16px}
+button{width:100%;padding:14px;border:none;border-radius:8px;font-size:17px;font-weight:bold;cursor:pointer;margin-top:8px}
+.btn-vermelho{background:#d32f2f;color:#fff}
+.btn-vermelho:hover{background:#b71c1c}
+.mensagem{margin-top:12px;padding:10px;border-radius:6px;min-height:40px;display:none}
+.sucesso{background:#e8f5e9;color:#2e7d32;display:block}
+.erro{background:#ffebee;color:#c62828;display:block}
+</style>
+</head>
+<body>
+
+<div class="caixa">
+  <h1>🚚 Vaie Delivery</h1>
+  
+  <div class="abas">
+    <button class="aba ativa" id="btnLogin" onclick="trocarAba('login')">Login</button>
+    <button class="aba inativa" id="btnCad" onclick="trocarAba('cadastro')">Cadastro</button>
+  </div>
+
+  <div id="formLogin">
+    <input type="email" id="email" placeholder="Seu e-mail">
+    <input type="password" id="senha" placeholder="Sua senha">
+    <button class="btn-vermelho" onclick="entrar()">Entrar</button>
+    <div id="msg1" class="mensagem"></div>
+  </div>
+
+  <div id="formCadastro" class="escondido">
+    <input type="text" id="nome" placeholder="Seu nome completo">
+    <input type="email" id="email2" placeholder="Seu e-mail">
+    <input type="password" id="senha2" placeholder="Crie uma senha (6+ dígitos)">
+    <button class="btn-vermelho" onclick="cadastrar()">Cadastrar</button>
+    <div id="msg2" class="mensagem"></div>
+  </div>
+</div>
+
+<script>
+function trocarAba(aba) {
+  document.getElementById('msg1').className = 'mensagem';
+  document.getElementById('msg2').className = 'mensagem';
+  
+  if (aba === 'login') {
+    document.getElementById('formLogin').classList.remove('escondido');
+    document.getElementById('formCadastro').classList.add('escondido');
+    document.getElementById('btnLogin').classList.add('ativa');
+    document.getElementById('btnLogin').classList.remove('inativa');
+    document.getElementById('btnCad').classList.remove('ativa');
+    document.getElementById('btnCad').classList.add('inativa');
+  } else {
+    document.getElementById('formLogin').classList.add('escondido');
+    document.getElementById('formCadastro').classList.remove('escondido');
+    document.getElementById('btnLogin').classList.remove('ativa');
+    document.getElementById('btnLogin').classList.add('inativa');
+    document.getElementById('btnCad').classList.add('ativa');
+    document.getElementById('btnCad').classList.remove('inativa');
+  }
+}
+
+function mostrarMsg(elId, texto, tipo) {
+  const el = document.getElementById(elId);
+  el.textContent = texto;
+  el.className = 'mensagem ' + tipo;
+  setTimeout(()=>{el.className='mensagem'},4000);
+}
+
+function cadastrar() {
+  const nome = document.getElementById('nome').value.trim();
+  const email = document.getElementById('email2').value.trim();
+  const senha = document.getElementById('senha2').value;
+  
+  if (!nome || !email || !senha) {
+    mostrarMsg('msg2', '⚠️ Preencha todos os campos!', 'erro');
+    return;
+  }
+  if (senha.length < 6) {
+    mostrarMsg('msg2', '⚠️ Senha precisa ter pelo menos 6 caracteres!', 'erro');
+    return;
+  }
+  
+  localStorage.setItem('vaie_nome', nome);
+  localStorage.setItem('vaie_email', email);
+  localStorage.setItem('vaie_senha', senha);
+  
+  mostrarMsg('msg2', '✅ Cadastrado com sucesso! Vá para o Login.', 'sucesso');
+  
+  document.getElementById('nome').value = '';
+  document.getElementById('email2').value = '';
+  document.getElementById('senha2').value = '';
+  
+  setTimeout(()=>trocarAba('login'), 2000);
+}
+
+function entrar() {
+  const email = document.getElementById('email').value.trim();
+  const senha = document.getElementById('senha').value;
+  
+  const cadEmail = localStorage.getItem('vaie_email');
+  const cadSenha = localStorage.getItem('vaie_senha');
+  const cadNome = localStorage.getItem('vaie_nome');
+  
+  if (email === cadEmail && senha === cadSenha) {
+    alert('🎉 Bem-vindo, ' + cadNome + '! Você entrou!');
+  } else {
+    mostrarMsg('msg1', '⚠️ E-mail ou senha incorretos!', 'erro');
+  }
+}
+</script>
+
+</body>
+</html>
